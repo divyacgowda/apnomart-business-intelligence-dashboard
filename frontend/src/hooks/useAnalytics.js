@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import { apiUrl } from '../utils/apiUrl';
 
 const DEBOUNCE_MS = 300;
 
@@ -37,7 +38,7 @@ export default function useAnalytics(externalFilters = null, onExternalFilterCha
         products: currentFilters.products?.length > 0 ? currentFilters.products : null,
       };
 
-      const res = await fetch('/api/analytics/executive', {
+      const res = await fetch(apiUrl('/api/analytics/executive'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

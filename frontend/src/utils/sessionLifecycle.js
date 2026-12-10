@@ -1,5 +1,7 @@
+import { apiUrl } from './apiUrl';
+
 export async function requestSecureSession(fetchImpl = fetch) {
-  const response = await fetchImpl('/api/session/create', { method: 'POST' });
+  const response = await fetchImpl(apiUrl('/api/session/create'), { method: 'POST' });
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
@@ -27,7 +29,7 @@ function responseDetail(data) {
 export async function requestOfficialDatasetProfile(sessionId, fetchImpl = fetch) {
   let readinessResponse;
   try {
-    readinessResponse = await fetchImpl('/ready');
+    readinessResponse = await fetchImpl(apiUrl('/ready'));
   } catch {
     throw startupError(
       'backend',
@@ -61,7 +63,7 @@ export async function requestOfficialDatasetProfile(sessionId, fetchImpl = fetch
 
   let profileResponse;
   try {
-    profileResponse = await fetchImpl('/api/data/profile', {
+    profileResponse = await fetchImpl(apiUrl('/api/data/profile'), {
       headers: { 'X-Session-ID': sessionId },
     });
   } catch {

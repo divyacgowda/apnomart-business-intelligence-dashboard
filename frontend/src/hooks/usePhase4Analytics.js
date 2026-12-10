@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { apiUrl } from '../utils/apiUrl';
 
 const DEBOUNCE_MS = 300;
 
@@ -27,7 +28,7 @@ export default function usePhase4Analytics(endpoint, session, filters) {
         products: currentFilters.products?.length > 0 ? currentFilters.products : null,
       };
 
-      const res = await fetch(endpoint, {
+      const res = await fetch(apiUrl(endpoint), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -1,6 +1,7 @@
 """
 Application Configuration and Environment Settings
 """
+import os
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -11,6 +12,12 @@ SESSIONS_DIR = DATA_DIR / "sessions"
 UPLOADS_DIR = DATA_DIR / "uploads"
 OFFICIAL_DATASET_PATH = (UPLOADS_DIR / "apnomart-sales-data.csv").resolve()
 OFFICIAL_DATASET_ROW_COUNT = 1200
+DEFAULT_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
 
 # Ensure runtime directories exist
 SESSIONS_DIR.mkdir(parents=True, exist_ok=True)
@@ -20,13 +27,16 @@ class Settings(BaseModel):
     APP_NAME: str = "ApnoMart — Executive Intelligence Platform"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
     
     # Strictly restricted development CORS origins
     ALLOWED_ORIGINS: list[str] = [
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000"
+        origin.strip()
+        for origin in os.getenv(
+            "ALLOWED_ORIGINS",
+            ",".join(DEFAULT_ALLOWED_ORIGINS),
+        ).split(",")
+        if origin.strip()
     ]
     
     # Session Management Security
@@ -37,7 +47,9 @@ class Settings(BaseModel):
     
     # Data bounds
     MAX_UPLOAD_SIZE_MB: int = 50
-    OFFICIAL_DATASET_PATH: Path = OFFICIAL_DATASET_PATH
+    OFFICIAL_DATASET_PATH: Path = Path(
+        os.getenv("OFFICIAL_DATASET_PATH", str(OFFICIAL_DATASET_PATH))
+    ).resolve()
     OFFICIAL_DATASET_ROW_COUNT: int = OFFICIAL_DATASET_ROW_COUNT
 
 settings = Settings()

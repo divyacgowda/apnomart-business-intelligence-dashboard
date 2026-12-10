@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import GlassCard from '../common/GlassCard';
 import { uploadWithSessionRecovery } from '../../utils/sessionLifecycle';
+import { apiUrl } from '../../utils/apiUrl';
 
 export default function FileDropzone({
   activeSession,
@@ -100,7 +101,7 @@ export default function FileDropzone({
       const uploadFile = (file, sessionId) => {
         const uploadBody = new FormData();
         uploadBody.append('file', file);
-        return fetch('/api/data/upload', {
+        return fetch(apiUrl('/api/data/upload'), {
           method: 'POST',
           headers: { 'X-Session-ID': sessionId },
           body: uploadBody,

@@ -27,6 +27,7 @@ import RegionalPerformance from './components/dashboard/RegionalPerformance';
 import AIBusinessInsights from './components/dashboard/AIBusinessInsights';
 import WelcomeScreen from './components/landing/WelcomeScreen';
 import { requestOfficialDashboardStartup } from './utils/sessionLifecycle';
+import { apiUrl } from './utils/apiUrl';
 
 // --- Navigation module definitions ---
 const NAV_MODULES = [
@@ -107,7 +108,7 @@ export default function App() {
 
   const checkBackendHealth = async () => {
     try {
-      const res = await fetch('/health');
+      const res = await fetch(apiUrl('/health'));
       if (res.ok) {
         const data = await res.json();
         setHealthStatus({ status: 'online', service: data.service, version: data.version });
@@ -165,7 +166,7 @@ export default function App() {
   const validateCurrentSession = async () => {
     if (!activeSession) return;
     try {
-      const res = await fetch('/api/session/validate', {
+      const res = await fetch(apiUrl('/api/session/validate'), {
         headers: { 'X-Session-ID': activeSession.session_id },
       });
       const data = await res.json();
@@ -177,7 +178,7 @@ export default function App() {
 
   const testTamperedToken = async () => {
     try {
-      const res = await fetch('/api/session/validate', {
+      const res = await fetch(apiUrl('/api/session/validate'), {
         headers: { 'X-Session-ID': 'unauthorized_arbitrary_client_token_9999' },
       });
       const data = await res.json();

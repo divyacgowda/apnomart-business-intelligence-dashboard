@@ -14,6 +14,7 @@ import FilterBar from './FilterBar';
 import KPICard from './KPICard';
 import PlotlyChart from '../charts/PlotlyChart';
 import usePhase4Analytics from '../../hooks/usePhase4Analytics';
+import { apiUrl } from '../../utils/apiUrl';
 
 function formatINR(value) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return '—';
@@ -152,7 +153,7 @@ export default function RevenueIntelligence({
       products: filters.products,
     };
 
-    fetch('/api/analytics/product-drilldown', {
+    fetch(apiUrl('/api/analytics/product-drilldown'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

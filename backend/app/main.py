@@ -83,7 +83,7 @@ def health_check():
         status="healthy",
         service=settings.APP_NAME,
         version=settings.APP_VERSION,
-        environment="development",
+        environment=settings.ENVIRONMENT,
         timestamp=datetime.now(timezone.utc).isoformat()
     )
 

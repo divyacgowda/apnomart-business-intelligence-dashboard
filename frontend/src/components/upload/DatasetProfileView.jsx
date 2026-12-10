@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiUrl } from '../../utils/apiUrl';
 import { 
   Database, 
   CheckCircle2, 
@@ -44,7 +45,7 @@ export default function DatasetProfileView({
     setLoadingPreview(true);
     setPreviewError(null);
     try {
-      const res = await fetch('/api/data/preview?limit=15', {
+      const res = await fetch(apiUrl('/api/data/preview?limit=15'), {
         headers: {
           'X-Session-ID': activeSession.session_id,
         },
