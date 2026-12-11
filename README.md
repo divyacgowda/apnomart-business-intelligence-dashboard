@@ -22,6 +22,7 @@ ApnoMart is a full-stack analytics platform that transforms a validated sales da
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white">
   <img alt="Pandas" src="https://img.shields.io/badge/Pandas-2.2+-150458?logo=pandas&logoColor=white">
   <img alt="Pytest" src="https://img.shields.io/badge/Pytest-8+-0A9EDC?logo=pytest&logoColor=white">
+  <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-yellow.svg">
 </p>
 
 ## Table of Contents
@@ -405,3 +406,7 @@ npm run build
 | Start frontend dev server | `npm run dev` |
 | Build frontend | `npm run build` |
 | Preview frontend build | `npm run preview` |
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
