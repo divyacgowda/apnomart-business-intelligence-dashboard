@@ -31,6 +31,7 @@ ApnoMart is a full-stack analytics platform that transforms a validated sales da
 - [Interactive Filtering](#interactive-filtering)
 - [Dashboard Screenshot](#dashboard-screenshot)
 - [Architecture](#architecture)
+- [Render Deployment](#render-deployment)
 - [Data Flow](#data-flow)
 - [Technology Stack](#technology-stack)
 - [Project Structure](#project-structure)
@@ -135,7 +136,8 @@ Explore the ApnoMart experience across its welcome screen and core analytical mo
 ```text
 Browser
   |
-  | HTTP requests through Vite proxy
+  | Local: relative /api, /health, /ready requests
+  | Production: requests to VITE_API_BASE_URL
   v
 React + Vite Frontend
   |-- Session lifecycle
@@ -143,7 +145,8 @@ React + Vite Frontend
   |-- Dashboard modules
   |-- Plotly visualizations
   |
-  | REST / JSON
+  | Local: Vite proxy forwards requests to 127.0.0.1:8010
+  | Production: direct HTTPS REST / JSON requests
   v
 FastAPI Backend
   |-- Authentication and session validation
@@ -159,6 +162,41 @@ Validated Local CSV Dataset
 ```
 
 The frontend is responsible for navigation, state management, request orchestration, chart rendering, and responsive presentation. The backend owns dataset validation, analytics calculations, session authentication, and response contracts.
+
+## Render Deployment
+
+The application is deployed entirely on Render:
+
+| Render service | Service type | Purpose | Live URL |
+| --- | --- | --- | --- |
+| **ApnoMart Dashboard** | Static Site | Builds and serves the React + Vite frontend from `frontend/dist` | [https://apnomart-dashboard.onrender.com](https://apnomart-dashboard.onrender.com) |
+| **ApnoMart API** | Web Service | Runs the FastAPI backend with Uvicorn | [https://apnomart-api.onrender.com](https://apnomart-api.onrender.com) |
+
+The interactive API documentation is available at [https://apnomart-api.onrender.com/docs](https://apnomart-api.onrender.com/docs).
+
+### Frontend configuration
+
+The frontend reads `VITE_API_BASE_URL` at build time. Set it to the deployed backend origin:
+
+```text
+VITE_API_BASE_URL=https://apnomart-api.onrender.com
+```
+
+When this variable is unset, the frontend uses relative paths such as `/api` and `/ready`. This is the local development behavior supported by the Vite proxy; it is not a cross-origin production configuration.
+
+For the Render Static Site, use the `frontend` directory as the root, run `npm ci && npm run build`, and publish the generated `dist` directory.
+
+### Backend configuration
+
+For the Render Web Service, install `backend/requirements.txt` and start the application with Uvicorn. The backend must be configured with the deployed frontend origin in `ALLOWED_ORIGINS` so that browser requests are accepted by CORS.
+
+The official dataset is not stored in the repository. On Render, upload it as a Secret File and set `OFFICIAL_DATASET_PATH` to the mounted file path. For example, if the Secret File is mounted at `/etc/secrets/apnomart-sales-data.csv`, configure:
+
+```text
+OFFICIAL_DATASET_PATH=/etc/secrets/apnomart-sales-data.csv
+```
+
+The backend validates the configured file at startup before analytics become available. The Secret File should contain only the approved dataset and must not be committed to source control.
 
 ## Data Flow
 
@@ -316,11 +354,15 @@ Analytics and dataset routes require a valid `X-Session-ID` header. Dataset uplo
 
 ## Dataset Handling
 
-The required dataset is intentionally excluded from GitHub. It must be supplied locally as `backend\data\uploads\apnomart-sales-data.csv`.
+The required dataset is intentionally excluded from GitHub. Local development uses `backend\data\uploads\apnomart-sales-data.csv` by default.
+
+The backend reads the dataset path from `OFFICIAL_DATASET_PATH`. If the variable is unset, it defaults to `backend\data\uploads\apnomart-sales-data.csv`; when set, it loads the CSV from the configured absolute path. This override supports deployment without adding the dataset to the repository.
+
+On Render, add the approved CSV as a Secret File and set `OFFICIAL_DATASET_PATH` to the Secret File's mounted path. Render mounts Secret Files as files rather than environment-variable contents, so the configured path must point to the mounted file.
 
 At startup, the backend:
 
-- Loads the CSV from a fixed project-relative path.
+- Loads the CSV from `OFFICIAL_DATASET_PATH`.
 - Validates required columns and record count.
 - Checks required values, numeric fields, dates, and date-derived labels.
 - Rejects duplicate columns, blank required values, invalid numeric values, and inconsistent date fields.
