@@ -2,6 +2,16 @@
 
 **Business Intelligence & Sales Analytics Dashboard**
 
+## 🚀 Live Demo
+
+<div align="center">
+
+### **[Open the Live Dashboard →](https://apnomart-dashboard.onrender.com)**
+
+[**Backend API**](https://apnomart-api.onrender.com) · [**API Documentation**](https://apnomart-api.onrender.com/docs)
+
+</div>
+
 ApnoMart is a full-stack analytics platform that transforms a validated sales dataset into interactive executive insights. It combines a responsive React dashboard with a FastAPI analytics service, secure session handling, and evidence-backed business intelligence.
 
 <p>
